@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">Randevu Yönetim Paneli</h3>
+    {% if session.rol != 'doktor' %}
+    <a href="{{ url_for('yeni_randevu') }}" class="btn btn-primary">+ Yeni Randevu</a>
+    {% endif %}
+</div>
+
+<!-- Canlı Arama Çubuğu (Yalnızca Hasta Adı) -->
+<div class="card shadow-sm border-0 mb-3 p-3 bg-white">
+    <div class="row align-items-center">
+        <div class="col-md-6">
+            <div class="input-group">
+                <span class="input-group-text bg-light">🔍</span>
+                <input type="text" id="aramaKutusu" class="form-control" placeholder="Yalnızca hasta adına göre ara (Örn: ahmet, kubra)..." autocomplete="off">
+            </div>
+        </div>
+        <div class="col-md-6 text-end text-muted small">
+            <span id="sonucSayisi">{{ randevular|length }}</span> randevu listeleniyor
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="randevuTablosu">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Hasta Bilgileri</th>
+                        <th>Telefon</th>
+                        <th>Poliklinik / Doktor</th>
+                        <th>Tarih & Saat</th>
+                        <th>Randevu Durumu</th>
+                        <th class="text-end">İşlemler</th>
+                    </tr>
+                </thead>
+                <tbody id="tabloGovde">
+                    {% for r in randevular %}
+                    <tr class="randevu-satir" data-hasta="{{ r.hasta_adi }}">
+                        <td><strong>#{{ r.id }}</strong></td>
+                        <td>
+                            <!-- Sadece bu span içindeki metin filtrelenecek -->
+                            <div class="fw-bold text-dark hasta-adi-alani">{{ r.hasta_adi }}</div>
+                            <small class="text-muted">TC: {{ r.tc_no }}</small>
+                        </td>
+                        <td>{{ r.telefon }}</td>
+                        <td>
+                            <div>{{ r.poliklinik_adi }}</div>
+                            <small class="text-muted">{{ r.unvan }} {{ r.doktor_adi }}</small>
+                        </td>
+                        <td>
+                            <div>{{ r.randevu_tarihi }}</div>
+                            <span class="badge bg-secondary">{{ r.randevu_saati }}</span>
+                        </td>
+                        <td>
+                            {% if r.durum == 'Bekliyor' %}
+                                <span class="badge bg-warning text-dark">Bekliyor</span>
+                            {% elif r.durum == 'Tamamlandı' %}
+                                <span class="badge bg-success">Tamamlandı</span>
+                            {% else %}
+                                <span class="badge bg-danger">İptal Edildi</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            <div class="btn-group">
+                                {% if session.rol in ['doktor', 'yonetici'] %}
+                                <a href="{{ url_for('muayene', randevu_id=r.id) }}" class="btn btn-sm btn-outline-primary">
+                                    Muayene / Detay
+                                </a>
+                                {% endif %}
+                                {% if r.durum == 'Bekliyor' and session.rol in ['yonetici', 'sekreter'] %}
+                                <a href="{{ url_for('randevu_iptal', randevu_id=r.id) }}" 
+                                   class="btn btn-sm btn-outline-danger" 
+                                   onclick="return confirm('#{{ r.id }} numaralı randevuyu iptal etmek istediğinize emin misiniz?');">
+                                    İptal Et
+                                </a>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Kayıtlı randevu bulunamadı.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Randevular.html Arama Kısmı -->
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        const aramaInput = document.getElementById('aramaKutusu');
+        const satirlar = document.querySelectorAll('.randevu-satir');
+        const sonucSayisi = document.getElementById('sonucSayisi');
+
+        function normalize(str) {
+            return str.toString().trim().toLocaleLowerCase('tr-TR');
+        }
+
+        aramaInput.addEventListener('input', function() {
+            const aranan = normalize(this.value);
+            let gorunen = 0;
+
+            satirlar.forEach(satir => {
+                const hastaAdi = normalize(satir.getAttribute('data-hasta'));
+                
+                // İsim boş değilse ve aranan kelimeyi içeriyorsa göster
+                if (aranan === '' || hastaAdi.includes(aranan)) {
+                    satir.style.setProperty('display', 'table-row', 'important');
+                    gorunen++;
+                } else {
+                    satir.style.setProperty('display', 'none', 'important');
+                }
+            });
+            sonucSayisi.textContent = gorunen;
+        });
+    });
+</script>
+{% endblock %}

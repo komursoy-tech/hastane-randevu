@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 stat-card bg-primary text-white p-4">
+            <h6 class="text-uppercase fw-semibold opacity-75">Kayıtlı Hasta Sayısı</h6>
+            <h2 class="display-5 fw-bold mb-0">{{ hasta_sayisi }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 stat-card bg-warning text-dark p-4">
+            <h6 class="text-uppercase fw-semibold opacity-75">Bekleyen Randevular</h6>
+            <h2 class="display-5 fw-bold mb-0">{{ randevu_sayisi }}</h2>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card shadow-sm border-0 stat-card bg-success text-white p-4">
+            <h6 class="text-uppercase fw-semibold opacity-75">Aktif Doktor Sayısı</h6>
+            <h2 class="display-5 fw-bold mb-0">{{ doktor_sayisi }}</h2>
+        </div>
+    </div>
+</div>
+
+<div class="card shadow-sm border-0 p-4">
+    <h4 class="fw-bold mb-3">Hızlı İşlemler</h4>
+    <div class="d-flex flex-wrap gap-3">
+        <a href="{{ url_for('yeni_randevu') }}" class="btn btn-primary px-4 py-2">+ Yeni Randevu Oluştur</a>
+        <a href="{{ url_for('randevular') }}" class="btn btn-outline-secondary px-4 py-2">Randevuları İncele</a>
+        <a href="{{ url_for('tahlil_raporu') }}" class="btn btn-outline-info px-4 py-2">Tahlil Raporları</a>
+        <a href="{{ url_for('receteler') }}" class="btn btn-outline-dark px-4 py-2">Geçmiş Reçeteler</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">🛡️ KVKK & Sistem Denetim İzi (Audit Logs)</h3>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">← Dashboard'a Dön</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Kullanıcı</th>
+                        <th>Rol</th>
+                        <th>İşlem Türü</th>
+                        <th>Detay</th>
+                        <th>IP Adresi</th>
+                        <th>Tarih (UTC)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for l in loglar %}
+                    <tr>
+                        <td><strong>#{{ l.id }}</strong></td>
+                        <td class="fw-semibold">{{ l.kullanici_adi }}</td>
+                        <td><span class="badge bg-secondary">{{ l.rol }}</span></td>
+                        <td><span class="badge bg-primary">{{ l.islem_turu }}</span></td>
+                        <td><small>{{ l.detay }}</small></td>
+                        <td><code>{{ l.ip_adresi }}</code></td>
+                        <td><small class="text-muted">{{ l.tarih.strftime('%Y-%m-%d %H:%M:%S') }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Kayıtlı denetim izi bulunamadı.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hastane Bilgi Yönetim Sistemi</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-primary mb-4 shadow-sm">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">🏥 HBYS Portalı</a>
+            <div class="navbar-nav ms-auto gap-2 align-items-center">
+                {% if session.user_id %}
+                    <!-- HASTA MENÜSÜ -->
+                    {% if session.rol == 'hasta' %}
+                        <a class="nav-link text-white" href="{{ url_for('sonuclarim') }}">Sonuçlarım & Randevularım</a>
+                        <a class="btn btn-light text-primary fw-semibold" href="{{ url_for('yeni_randevu') }}">+ Randevu Al</a>
+                    
+                    <!-- DOKTOR MENÜSÜ -->
+                    {% elif session.rol == 'doktor' %}
+                        <a class="nav-link text-white" href="{{ url_for('randevular') }}">Bugünkü Randevularım</a>
+                    
+                    <!-- SEKRETER / ASİSTAN MENÜSÜ (ADMIN 2) -->
+                    {% elif session.rol == 'sekreter' %}
+                        <a class="nav-link text-white" href="{{ url_for('dashboard') }}">Dashboard</a>
+                        <a class="nav-link text-white" href="{{ url_for('randevular') }}">Randevu Yönetimi</a>
+                        <a class="nav-link text-white" href="{{ url_for('tahlil_raporu') }}">Tahliller</a>
+                        <a class="nav-link text-white" href="{{ url_for('receteler') }}">Reçeteler</a>
+                        <a class="btn btn-light text-primary fw-semibold" href="{{ url_for('yeni_randevu') }}">+ Randevu Oluştur</a>
+
+                    <!-- HASTANE YÖNETİCİSİ MENÜSÜ (ADMIN 1) -->
+                    {% elif session.rol == 'yonetici' %}
+                        <a class="nav-link text-white" href="{{ url_for('dashboard') }}">Genel Durum</a>
+                        <a class="nav-link text-white" href="{{ url_for('yonetim') }}">Doktor & Poliklinik Yönetimi</a>
+                        <a class="nav-link text-white" href="{{ url_for('randevular') }}">Tüm Randevular</a>
+                        <a class="nav-link text-white" href="{{ url_for('tahlil_raporu') }}">Tüm Tahliller</a>
+                        <a class="nav-link text-white" href="{{ url_for('receteler') }}">Tüm Reçeteler</a>
+                        <a class="btn btn-light text-primary fw-semibold" href="{{ url_for('yeni_randevu') }}">+ Randevu Aç</a>
+                        <a class="nav-link text-white" href="{{ url_for('denetim_izleri') }}">🛡️ Denetim İzi (Logs)</a>
+                    {% endif %}
+
+                    <!-- Kullanıcı Bilgisi ve Çıkış -->
+                    <span class="text-white-50 ms-3">👤 {{ session.ad_soyad }} ({{ session.rol|upper }})</span>
+                    <a class="btn btn-sm btn-outline-light ms-2" href="{{ url_for('logout') }}">Çıkış</a>
+                {% else %}
+                    <a class="btn btn-light text-primary fw-semibold" href="{{ url_for('login') }}">Giriş Yap</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container pb-5">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

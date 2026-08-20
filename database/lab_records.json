@@ -1,0 +1,40 @@
+[
+    {
+        "id": 1,
+        "randevu_id": 1,
+        "test_tipi": "fhndtjy",
+        "parametreler": {
+            "rhyedj": "5"
+        },
+        "doktor_yorumu": "hrsh"
+    },
+    {
+        "id": 2,
+        "randevu_id": 1,
+        "test_tipi": "freg",
+        "parametreler": {
+            "reg": "55"
+        },
+        "doktor_yorumu": "gtrwsh"
+    },
+    {
+        "id": 3,
+        "randevu_id": 4,
+        "test_tipi": "biyokimya",
+        "parametreler": {
+            "hemoglobin": "25"
+        },
+        "doktor_yorumu": "wow"
+    },
+    {
+        "randevu_id": 12,
+        "test_tipi": "hvhlgl",
+        "parametreler": {
+            "78": "7",
+            "tfu": "8",
+            "vyuh": "0"
+        },
+        "doktor_yorumu": "h",
+        "id": 4
+    }
+]

@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Giriş Portalı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .nav-pills .nav-link {
+            color: #495057;
+            font-weight: 600;
+            border-radius: 8px;
+            padding: 10px 15px;
+            font-size: 0.9rem;
+        }
+        .nav-pills .nav-link.active {
+            background-color: var(--primary-color, #17a2b8) !important;
+            color: #fff !important;
+        }
+    </style>
+</head>
+<body class="bg-light d-flex align-items-center py-5" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-6 col-md-8">
+                <div class="card shadow-sm border-0 p-4">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-primary mb-1">🏥 HBYS Portalı</h2>
+                        <p class="text-muted small">Lütfen giriş yapacağınız yetki türünü seçiniz</p>
+                    </div>
+
+                    {% if hata %}
+                    <div class="alert alert-danger py-2 small text-center">{{ hata }}</div>
+                    {% endif %}
+
+                    <!-- Giriş Sekmeleri -->
+                    <ul class="nav nav-pills nav-fill mb-4 p-1 bg-light border rounded" id="pills-tab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="hasta-tab" data-bs-toggle="pill" data-bs-target="#pills-hasta" type="button" role="tab">👤 Hasta</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="doktor-tab" data-bs-toggle="pill" data-bs-target="#pills-doktor" type="button" role="tab">🩺 Doktor</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="sekreter-tab" data-bs-toggle="pill" data-bs-target="#pills-sekreter" type="button" role="tab">📋 Sekreter</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="yonetici-tab" data-bs-toggle="pill" data-bs-target="#pills-yonetici" type="button" role="tab">🏛️ Yönetici</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="pills-tabContent">
+                        <!-- 1. HASTA GİRİŞ FORMU -->
+                        <div class="tab-pane fade show active" id="pills-hasta" role="tabpanel">
+                            <form action="{{ url_for('login') }}" method="POST">
+                                <input type="hidden" name="rol" value="hasta">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">T.C. Kimlik No</label>
+                                    <input type="text" name="kullanici_adi" class="form-control" maxlength="11" placeholder="11 Haneli T.C. No" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Şifre</label>
+                                    <input type="password" name="sifre" class="form-control" placeholder="Hasta Şifreniz" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Hasta Girişi</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <span class="text-muted small">Hesabınız yok mu? </span>
+                                <a href="{{ url_for('register') }}" class="fw-bold text-primary text-decoration-none small">Yeni Hasta Kaydı</a>
+                            </div>
+                        </div>
+
+                        <!-- 2. DOKTOR GİRİŞ FORMU -->
+                        <div class="tab-pane fade" id="pills-doktor" role="tabpanel">
+                            <form action="{{ url_for('login') }}" method="POST">
+                                <input type="hidden" name="rol" value="doktor">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Doktor Kullanıcı Adı</label>
+                                    <input type="text" name="kullanici_adi" class="form-control" placeholder="Doktor Kullanıcı Adınız" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Şifre</label>
+                                    <input type="password" name="sifre" class="form-control" placeholder="Doktor Şifreniz" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Doktor Girişi</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <span class="text-muted small">Yeni atanan hekim misiniz? </span>
+                                <a href="{{ url_for('register') }}" class="fw-bold text-primary text-decoration-none small">Doktor Hesabı Oluştur</a>
+                            </div>
+                        </div>
+
+                        <!-- 3. SEKRETER GİRİŞ FORMU -->
+                        <div class="tab-pane fade" id="pills-sekreter" role="tabpanel">
+                            <form action="{{ url_for('login') }}" method="POST">
+                                <input type="hidden" name="rol" value="sekreter">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Sekreter Kullanıcı Adı</label>
+                                    <input type="text" name="kullanici_adi" class="form-control" placeholder="Sekreter Kullanıcı Adınız" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Şifre</label>
+                                    <input type="password" name="sifre" class="form-control" placeholder="Sekreter Şifreniz" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Danışma / Sekreter Girişi</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <span class="text-muted small">Yeni personel misiniz? </span>
+                                <a href="{{ url_for('register') }}" class="fw-bold text-primary text-decoration-none small">Sekreter Hesabı Oluştur</a>
+                            </div>
+                        </div>
+
+                        <!-- 4. HASTANE YÖNETİCİSİ GİRİŞ FORMU -->
+                        <div class="tab-pane fade" id="pills-yonetici" role="tabpanel">
+                            <form action="{{ url_for('login') }}" method="POST">
+                                <input type="hidden" name="rol" value="yonetici">
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Yönetici Kullanıcı Adı</label>
+                                    <input type="text" name="kullanici_adi" class="form-control" placeholder="Yönetici Kullanıcı Adınız" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label class="form-label fw-semibold">Şifre</label>
+                                    <input type="password" name="sifre" class="form-control" placeholder="Yönetici Şifreniz" required>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Yönetici Paneli Girişi</button>
+                            </form>
+                            <div class="text-center mt-3">
+                                <span class="text-muted small">Yeni yönetici yetkilendirmesi için: </span>
+                                <a href="{{ url_for('register') }}" class="fw-bold text-primary text-decoration-none small">Yönetici Hesabı Oluştur</a>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

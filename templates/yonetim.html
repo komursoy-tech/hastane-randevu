@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">Hastane Yönetim Paneli</h3>
+    <a href="{{ url_for('dashboard') }}" class="btn btn-outline-secondary btn-sm">← Dashboard'a Dön</a>
+</div>
+
+<div class="row g-4 mb-4">
+    <!-- Yeni Poliklinik Ekleme -->
+    <div class="col-lg-5">
+        <div class="card shadow-sm border-0 p-4">
+            <h5 class="fw-bold text-secondary mb-3">🏢 Yeni Poliklinik Tanımla</h5>
+            <form action="{{ url_for('yonetim') }}" method="POST">
+                <input type="hidden" name="islem" value="poliklinik_ekle">
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Poliklinik / Bölüm Adı</label>
+                    <input type="text" name="poliklinik_adi" class="form-control" placeholder="Örn: Üroloji" required>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Bulunduğu Kat</label>
+                    <input type="number" name="kat" class="form-control" placeholder="Örn: 2" min="1" max="10" required>
+                </div>
+                <button type="submit" class="btn btn-primary w-100 py-2">Polikliniği Kaydet</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Yeni Doktor Ekleme -->
+    <div class="col-lg-7">
+        <div class="card shadow-sm border-0 p-4">
+            <h5 class="fw-bold text-secondary mb-3">👨‍⚕️ Yeni Doktor Ekle & Giriş Yetkilendir</h5>
+            <form action="{{ url_for('yonetim') }}" method="POST">
+                <input type="hidden" name="islem" value="doktor_ekle">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Poliklinik</label>
+                        <select name="poliklinik_id" class="form-select" required>
+                            <option value="">Seçiniz...</option>
+                            {% for p in poliklinikler %}
+                            <option value="{{ p.id }}">{{ p.poliklinik_adi }} (Kat {{ p.kat }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Unvan</label>
+                        <select name="unvan" class="form-select" required>
+                            <option value="Uzm. Dr.">Uzm. Dr.</option>
+                            <option value="Op. Dr.">Op. Dr.</option>
+                            <option value="Doç. Dr.">Doç. Dr.</option>
+                            <option value="Prof. Dr.">Prof. Dr.</option>
+                        </select>
+                    </div>
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Doktor Ad Soyad</label>
+                        <input type="text" name="ad_soyad" class="form-control" placeholder="Doktorun Adı Soyadı" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Giriş Kullanıcı Adı</label>
+                        <input type="text" name="kullanici_adi" class="form-control" placeholder="Örn: doktor7" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Giriş Şifresi</label>
+                        <input type="password" name="sifre" class="form-control" placeholder="Doktor şifresi" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-success w-100 py-2 mt-4">Doktoru Sisteme Ekle</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Mevcut Doktorlar Tablosu -->
+<div class="card shadow-sm border-0">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="fw-bold mb-0">Aktif Doktor Kadrosu</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Doktor Adı</th>
+                        <th>Unvan</th>
+                        <th>Bağlı Poliklinik</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for d in doktorlar %}
+                    <tr>
+                        <td><strong>#{{ d.id }}</strong></td>
+                        <td class="fw-semibold">{{ d.ad_soyad }}</td>
+                        <td><span class="badge bg-secondary">{{ d.unvan }}</span></td>
+                        <td>{{ d.poliklinik_adi }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

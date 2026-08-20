@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">Sağlık Geçmişim & Sonuçlarım</h3>
+    <a href="{{ url_for('yeni_randevu') }}" class="btn btn-primary">+ Yeni Randevu Al</a>
+</div>
+
+<!-- Randevularım -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="fw-bold text-dark mb-0">📅 Randevularım</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Poliklinik / Doktor</th>
+                        <th>Tarih & Saat</th>
+                        <th>Durum</th>
+                        <th class="text-end">İşlem</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in randevular %}
+                    <tr>
+                        <td><strong>#{{ r.id }}</strong></td>
+                        <td>
+                            <div class="fw-semibold">{{ r.poliklinik_adi }}</div>
+                            <small class="text-muted">{{ r.unvan }} {{ r.doktor_adi }}</small>
+                        </td>
+                        <td>{{ r.randevu_tarihi }} - <span class="badge bg-secondary">{{ r.randevu_saati }}</span></td>
+                        <td>
+                            {% if r.durum == 'Bekliyor' %}
+                                <span class="badge bg-warning text-dark">Bekliyor</span>
+                            {% elif r.durum == 'Tamamlandı' %}
+                                <span class="badge bg-success">Tamamlandı</span>
+                            {% else %}
+                                <span class="badge bg-danger">İptal Edildi</span>
+                            {% endif %}
+                        </td>
+                        <td class="text-end">
+                            {% if r.durum == 'Bekliyor' %}
+                            <a href="{{ url_for('randevu_iptal', randevu_id=r.id) }}" class="btn btn-sm btn-outline-danger" onclick="return confirm('Randevunuzu iptal etmek istediğinize emin misiniz?');">İptal Et</a>
+                            {% else %}
+                            <span class="text-muted small">-</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="5" class="text-center py-3 text-muted">Kayıtlı randevunuz bulunmamaktadır.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Reçetelerim -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="fw-bold text-dark mb-0">📋 E-Reçetelerim</h5>
+    </div>
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>Tanı</th>
+                        <th>İlaç</th>
+                        <th>Kullanım Talimatı</th>
+                        <th>Hekim</th>
+                        <th>Tarih</th>
+                        <th class="text-end">Belge</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in receteler %}
+                    <tr>
+                        <td><span class="badge bg-secondary">{{ rec.tani }}</span></td>
+                        <td class="fw-bold text-primary">{{ rec.ilac_adi }}</td>
+                        <td>{{ rec.kullanim_sekli }}</td>
+                        <td>{{ rec.unvan }} {{ rec.doktor_adi }}</td>
+                        <td><small class="text-muted">{{ rec.olusturma_tarihi }}</small></td>
+                        <td class="text-end">
+                            <a href="{{ url_for('recete_yazdir', randevu_id=rec.randevu_id) }}" target="_blank" class="btn btn-sm btn-outline-success">📄 E-Reçete PDF</a>
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="6" class="text-center py-3 text-muted">Kayıtlı reçeteniz bulunmamaktadır.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Tahlil Sonuçlarım -->
+<div class="card shadow-sm border-0 mb-4">
+    <div class="card-header bg-white py-3 border-0">
+        <h5 class="fw-bold text-dark mb-0">🧪 Laboratuvar & Tahlil Sonuçlarım</h5>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            {% for t in tahliller %}
+            <div class="col-md-6">
+                <div class="border rounded p-3 bg-light">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <strong class="text-primary">{{ t.test_tipi }}</strong>
+                        <a href="{{ url_for('tahlil_yazdir', randevu_id=t.randevu_id) }}" target="_blank" class="btn btn-sm btn-outline-info">📄 Tahlil PDF</a>
+                    </div>
+                    <ul class="mb-2 ps-3 small">
+                        {% for k, v in t.parametreler.items() %}
+                        <li><strong>{{ k }}:</strong> {{ v }}</li>
+                        {% endfor %}
+                    </ul>
+                    {% if t.doktor_yorumu %}
+                    <div class="small text-muted fst-italic">Hekim Açıklaması: {{ t.doktor_yorumu }}</div>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="col-12 text-center text-muted py-3">Henüz tahlil sonucunuz bulunmamaktadır.</div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+{% endblock %}

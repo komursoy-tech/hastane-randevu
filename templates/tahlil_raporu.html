@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">Laboratuvar / NoSQL Doküman Raporları</h3>
+    <a href="{{ url_for('randevular') }}" class="btn btn-outline-secondary btn-sm">← Randevulara Dön</a>
+</div>
+
+<div class="row g-4">
+    {% for kayit in tahliller %}
+    <div class="col-md-6">
+        <div class="card shadow-sm border-0 h-100">
+            <div class="card-header bg-white d-flex justify-content-between align-items-center border-0 pt-3">
+                <span class="badge bg-info text-dark">{{ kayit.test_tipi }}</span>
+                <small class="text-muted">Randevu ID: #{{ kayit.randevu_id }}</small>
+            </div>
+            <div class="card-body">
+                <h6 class="fw-bold mb-2">Parametreler:</h6>
+                <div class="table-responsive">
+                    <table class="table table-sm table-bordered mb-3">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Parametre / Test</th>
+                                <th>Ölçülen Değer</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for k, v in kayit.parametreler.items() %}
+                            <tr>
+                                <td>{{ k }}</td>
+                                <td class="fw-semibold text-primary">{{ v }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% if kayit.doktor_yorumu %}
+                <div class="p-2 bg-light rounded small">
+                    <strong>Doktor Notu:</strong> {{ kayit.doktor_yorumu }}
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% else %}
+    <div class="col-12">
+        <div class="alert alert-light text-center py-4">Sistemde kayıtlı NoSQL laboratuvar dokümanı bulunmamaktadır.</div>
+    </div>
+    {% endfor %}
+</div>
+{% endblock %}

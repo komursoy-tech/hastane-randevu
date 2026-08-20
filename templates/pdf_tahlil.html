@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Laboratuvar Tahlil Sonuç Belgesi - HBYS</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #333;
+        }
+        .report-container {
+            max-width: 850px;
+            margin: 30px auto;
+            background: #fff;
+            padding: 40px;
+            border-radius: 8px;
+            box-shadow: 0 0 15px rgba(0,0,0,0.05);
+            border: 1px solid #e2e8f0;
+        }
+        .header-title {
+            border-bottom: 2px solid #0d6efd;
+            padding-bottom: 15px;
+            margin-bottom: 25px;
+        }
+        .info-box {
+            background-color: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 25px;
+        }
+        .info-label {
+            font-weight: 600;
+            color: #64748b;
+        }
+        .table th {
+            background-color: #f1f5f9;
+            color: #334155;
+        }
+        @media print {
+            body { background: none; }
+            .report-container { box-shadow: none; border: none; margin: 0; padding: 0; max-width: 100%; }
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container report-container">
+    <!-- Yazdırma / İndirme Üst Butonları -->
+    <div class="d-flex justify-content-between align-items-center mb-4 no-print">
+        <button onclick="window.print()" class="btn btn-primary fw-semibold">🖨️ Sayfayı Yazdır / PDF Olarak Kaydet</button>
+        <button onclick="window.close()" class="btn btn-outline-secondary">Kapat</button>
+    </div>
+
+    <!-- Başlık -->
+    <div class="header-title d-flex justify-content-between align-items-center">
+        <div>
+            <h3 class="fw-bold text-primary mb-1">🏥 HBYS LABORATUVAR SONUÇ RAPORU</h3>
+            <small class="text-muted">T.C. Sağlık Bakanlığı Standart Tıbbi Tahlil Çıktısı</small>
+        </div>
+        <div class="text-end">
+            <span class="badge bg-light text-dark border fs-6">Protokol / Randevu #{{ randevu_id }}</span>
+        </div>
+    </div>
+
+    <!-- Hasta ve Hekim Bilgileri -->
+    <div class="info-box">
+        <div class="row g-3">
+            <div class="col-6">
+                <div><span class="info-label">Hasta Adı Soyadı:</span> <strong class="text-dark">{{ info.hasta_adi }}</strong></div>
+                <div class="mt-1"><span class="info-label">T.C. Kimlik No:</span> {{ info.tc_no }}</div>
+                <div class="mt-1"><span class="info-label">Kan Grubu:</span> {{ info.kan_grubu }}</div>
+            </div>
+            <div class="col-6">
+                <div><span class="info-label">İsteyen Hekim:</span> {{ info.unvan }} {{ info.doktor_adi }}</div>
+                <div class="mt-1"><span class="info-label">Poliklinik:</span> {{ info.poliklinik_adi }}</div>
+                <div class="mt-1"><span class="info-label">İşlem Tarihi:</span> {{ info.randevu_tarihi }}</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tahlil Sonuç Detayları -->
+    {% for t in tahliller %}
+    <div class="card mb-4 border-0 shadow-none">
+        <div class="card-header bg-light border-0 py-2">
+            <h5 class="fw-bold text-secondary mb-0">🧪 Test Adı: {{ t.test_tipi }}</h5>
+        </div>
+        <div class="card-body p-0 pt-2">
+            <table class="table table-bordered table-striped align-middle mb-3">
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Parametre / Test Adı</th>
+                        <th style="width: 50%;">Sonuç Değeri</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for k, v in t.parametreler.items() %}
+                    <tr>
+                        <td class="fw-semibold">{{ k }}</td>
+                        <td>{{ v }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% if t.doktor_yorumu %}
+            <div class="p-3 bg-light rounded border">
+                <strong>🩺 Uzman Hekim Değerlendirmesi:</strong>
+                <div class="text-muted mt-1 fst-italic">{{ t.doktor_yorumu }}</div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+
+    <!-- İmza ve Onay Alanı -->
+    <div class="row mt-5 pt-4 border-top">
+        <div class="col-6">
+            <small class="text-muted">Bu belge elektronik ortamda düzenlenmiş olup ıslak imza gerektirmez.</small>
+        </div>
+        <div class="col-6 text-end">
+            <div class="fw-bold">{{ info.unvan }} {{ info.doktor_adi }}</div>
+            <small class="text-muted">Laboratuvar Onay Yetkilisi</small>
+            <div class="mt-2 text-muted" style="font-family: cursive; font-size: 1.1rem;">Elektronik İmzalıdır</div>
+        </div>
+    </div>
+</div>
+
+</body>
+</html>

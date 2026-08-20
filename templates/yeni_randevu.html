@@ -1,0 +1,316 @@
+{% extends 'base.html' %}
+{% block content %}
+<style>
+    .wheel-picker-container {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 12px;
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 12px;
+        border: 1px solid #dee2e6;
+    }
+    .wheel-column {
+        height: 140px;
+        overflow-y: scroll;
+        scroll-snap-type: y mandatory;
+        width: 75px;
+        text-align: center;
+        background: #fff;
+        border-radius: 8px;
+        border: 1px solid #ced4da;
+        scrollbar-width: thin;
+    }
+    .wheel-column::-webkit-scrollbar {
+        width: 4px;
+    }
+    .wheel-column::-webkit-scrollbar-thumb {
+        background: #adb5bd;
+        border-radius: 4px;
+    }
+    .wheel-item {
+        height: 44px;
+        line-height: 44px;
+        scroll-snap-align: center;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1.05rem;
+        color: #495057;
+        transition: all 0.2s;
+    }
+    .wheel-item.selected {
+        background-color: var(--primary-color, #17a2b8);
+        color: #fff;
+        border-radius: 6px;
+    }
+    .wheel-divider {
+        font-weight: bold;
+        font-size: 1.5rem;
+        color: #495057;
+    }
+</style>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">🏥 Randevu Alma Ekranı</h3>
+    {% if session.rol == 'hasta' %}
+    <a href="{{ url_for('sonuclarim') }}" class="btn btn-outline-secondary btn-sm">← Randevularıma Dön</a>
+    {% else %}
+    <a href="{{ url_for('randevular') }}" class="btn btn-outline-secondary btn-sm">← Randevu Listesine Dön</a>
+    {% endif %}
+</div>
+
+<div class="row justify-content-center">
+    <div class="col-lg-8">
+        <div class="card shadow-sm border-0 p-4">
+            <form action="{{ url_for('randevu_ekle') }}" method="POST" id="randevuForm">
+                
+                {% if session.rol == 'hasta' %}
+                <!-- HASTA GİRİŞ YAPTIYSA BİLGİ KARTI -->
+                <div class="alert alert-info border-0 shadow-sm mb-4">
+                    <div class="d-flex align-items-center mb-2">
+                        <span class="fs-4 me-2">👤</span>
+                        <h6 class="fw-bold mb-0 text-dark">Randevu Sahibi</h6>
+                    </div>
+                    <div class="row g-2 text-secondary small">
+                        <div class="col-md-6"><strong>Ad Soyad:</strong> {{ session.ad_soyad }}</div>
+                        <div class="col-md-6"><strong>T.C. Kimlik / Hesap:</strong> {{ session.kullanici_adi }}</div>
+                        <div class="col-md-6"><strong>Telefon:</strong> {{ hasta_bilgisi.telefon if hasta_bilgisi else 'Kayıtlı' }}</div>
+                        <div class="col-md-6"><strong>Kan Grubu:</strong> {{ hasta_bilgisi.kan_grubu if hasta_bilgisi else 'Bilinmiyor' }}</div>
+                    </div>
+                </div>
+
+                <input type="hidden" name="tc_no" value="{{ session.kullanici_adi }}">
+
+                {% else %}
+                <!-- SEKRETER / YÖNETİCİ İÇİN KAYITLI HASTA ARAMA / DOĞRULAMA -->
+                <h5 class="text-secondary border-bottom pb-2 mb-3">1. Kayıtlı Hasta T.C. Doğrulama</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-12">
+                        <label class="form-label fw-semibold">Hasta T.C. Kimlik No</label>
+                        <div class="input-group">
+                            <input type="text" name="tc_no" id="inputTcNo" class="form-control" maxlength="11" placeholder="11 Haneli Hasta T.C. Kimlik No Giriniz" required>
+                            <button type="button" class="btn btn-outline-primary" id="btnTcSorgula">Hasta Bilgisini Doğrula</button>
+                        </div>
+                        <div id="tcDurum" class="small mt-1 text-muted">Sadece sistemde kayıtlı olan hastalar için randevu açılabilir.</div>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Hasta Adı Soyadı</label>
+                        <input type="text" id="inputAdSoyad" class="form-control bg-light" placeholder="T.C. girildiğinde otomatik gelecektir" readonly>
+                    </div>
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Telefon & Kan Grubu</label>
+                        <input type="text" id="inputEkBilgi" class="form-control bg-light" placeholder="Otomatik doldurulur" readonly>
+                    </div>
+                </div>
+                {% endif %}
+
+                <h5 class="text-secondary border-bottom pb-2 mb-3">Randevu Tercihleri</h5>
+                <div class="row g-3 mb-4">
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Poliklinik</label>
+                        <select id="poliklinikSelect" class="form-select" required>
+                            <option value="">Poliklinik Seçiniz...</option>
+                            {% for p in poliklinikler %}
+                            <option value="{{ p.id }}">{{ p.poliklinik_adi }} (Kat {{ p.kat }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Doktor</label>
+                        <select name="doktor_id" id="doktorSelect" class="form-select" required disabled>
+                            <option value="">Önce Poliklinik Seçiniz</option>
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold">Randevu Tarihi</label>
+                        <input type="date" name="randevu_tarihi" id="tarihInput" class="form-control" value="{{ varsayilan_tarih }}" required>
+                    </div>
+
+                    <!-- Kaydırmalı Çark Tipi Saat Seçimi -->
+                    <div class="col-md-6">
+                        <label class="form-label fw-semibold d-flex justify-content-between">
+                            <span>Randevu Saati</span>
+                            <span id="secilenSaatGosterge" class="badge bg-primary fs-6">09:00</span>
+                        </label>
+                        
+                        <div class="wheel-picker-container">
+                            <div class="wheel-column" id="wheelSaat">
+                                <div class="wheel-item" data-val="01">01</div>
+                                <div class="wheel-item" data-val="02">02</div>
+                                <div class="wheel-item" data-val="03">03</div>
+                                <div class="wheel-item" data-val="04">04</div>
+                                <div class="wheel-item" data-val="05">05</div>
+                                <div class="wheel-item" data-val="06">06</div>
+                                <div class="wheel-item" data-val="07">07</div>
+                                <div class="wheel-item" data-val="08">08</div>
+                                <div class="wheel-item selected" data-val="09">09</div>
+                                <div class="wheel-item" data-val="10">10</div>
+                                <div class="wheel-item" data-val="11">11</div>
+                                <div class="wheel-item" data-val="12">12</div>
+                            </div>
+
+                            <span class="wheel-divider">:</span>
+
+                            <div class="wheel-column" id="wheelDakika">
+                                <div class="wheel-item selected" data-val="00">00</div>
+                                <div class="wheel-item" data-val="20">20</div>
+                                <div class="wheel-item" data-val="40">40</div>
+                            </div>
+
+                            <div class="wheel-column" id="wheelAmpm">
+                                <div class="wheel-item selected" data-val="AM">AM</div>
+                                <div class="wheel-item" data-val="PM">PM</div>
+                            </div>
+                        </div>
+
+                        <input type="hidden" name="randevu_saati" id="finalSaatInput" value="09:00">
+                        <div id="saatDurumMesaji" class="mt-2 text-center small fw-semibold text-success">
+                            ✓ Seçilen saat uygun
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" id="btnOnayla" class="btn btn-primary w-100 py-2 fw-semibold">Randevuyu Onayla ve Oluştur</button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    const poliklinikSelect = document.getElementById('poliklinikSelect');
+    const doktorSelect = document.getElementById('doktorSelect');
+    const tarihInput = document.getElementById('tarihInput');
+    const finalSaatInput = document.getElementById('finalSaatInput');
+    const secilenSaatGosterge = document.getElementById('secilenSaatGosterge');
+    const saatDurumMesaji = document.getElementById('saatDurumMesaji');
+    const btnOnayla = document.getElementById('btnOnayla');
+
+    let doluSaatler = [];
+
+    // Sekreter İçin TC Doğrulama Mantığı
+    const inputTcNo = document.getElementById('inputTcNo');
+    const btnTcSorgula = document.getElementById('btnTcSorgula');
+    const inputAdSoyad = document.getElementById('inputAdSoyad');
+    const inputEkBilgi = document.getElementById('inputEkBilgi');
+    const tcDurum = document.getElementById('tcDurum');
+
+    if (btnTcSorgula) {
+        btnTcSorgula.addEventListener('click', tcKontrolEt);
+        inputTcNo.addEventListener('blur', tcKontrolEt);
+    }
+
+    function tcKontrolEt() {
+        const tc = inputTcNo.value.trim();
+        if (tc.length !== 11) {
+            tcDurum.className = 'small mt-1 text-danger';
+            tcDurum.textContent = '❌ Lütfen tam 11 haneli T.C. Kimlik Numarası giriniz.';
+            return;
+        }
+
+        fetch(`/api/hasta_sorgula/${tc}`)
+            .then(res => res.json())
+            .then(data => {
+                if (data.bulundu) {
+                    inputAdSoyad.value = data.ad_soyad;
+                    inputEkBilgi.value = `${data.telefon} | ${data.kan_grubu}`;
+                    tcDurum.className = 'small mt-1 text-success fw-bold';
+                    tcDurum.textContent = `✓ Kayıtlı Hasta Onaylandı: ${data.ad_soyad}`;
+                    btnOnayla.disabled = false;
+                } else {
+                    inputAdSoyad.value = '';
+                    inputEkBilgi.value = '';
+                    tcDurum.className = 'small mt-1 text-danger fw-bold';
+                    tcDurum.textContent = '❌ Bu T.C. sistemde kayıtlı DEĞİL! Kayıtsız hastaya randevu verilemez.';
+                    btnOnayla.disabled = true;
+                }
+            });
+    }
+
+    // Poliklinik & Doktor API
+    poliklinikSelect.addEventListener('change', function() {
+        const poliId = this.value;
+        doktorSelect.innerHTML = '<option value="">Doktor Seçiniz...</option>';
+        if(!poliId) {
+            doktorSelect.disabled = true;
+            return;
+        }
+
+        fetch(`/api/doktorlar/${poliId}`)
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(doc => {
+                    const opt = document.createElement('option');
+                    opt.value = doc.id;
+                    opt.textContent = doc.isim;
+                    doktorSelect.appendChild(opt);
+                });
+                doktorSelect.disabled = false;
+                doluSaatleriKontrolEt();
+            });
+    });
+
+    doktorSelect.addEventListener('change', doluSaatleriKontrolEt);
+    tarihInput.addEventListener('change', doluSaatleriKontrolEt);
+
+    function doluSaatleriKontrolEt() {
+        const docId = doktorSelect.value;
+        const tarih = tarihInput.value;
+        if(!docId || !tarih) return;
+
+        fetch(`/api/dolu_saatler?doktor_id=${docId}&tarih=${tarih}`)
+            .then(res => res.json())
+            .then(data => {
+                doluSaatler = data.dolu_saatler || [];
+                guncelleSaatVeKontrol();
+            });
+    }
+
+    // Çark Seçici
+    function setupWheel(containerId) {
+        const container = document.getElementById(containerId);
+        const items = container.querySelectorAll('.wheel-item');
+        items.forEach(item => {
+            item.addEventListener('click', function() {
+                items.forEach(i => i.classList.remove('selected'));
+                this.classList.add('selected');
+                this.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                guncelleSaatVeKontrol();
+            });
+        });
+    }
+
+    setupWheel('wheelSaat');
+    setupWheel('wheelDakika');
+    setupWheel('wheelAmpm');
+
+    function guncelleSaatVeKontrol() {
+        const saat12 = parseInt(document.querySelector('#wheelSaat .selected').dataset.val);
+        const dakika = document.querySelector('#wheelDakika .selected').dataset.val;
+        const ampm = document.querySelector('#wheelAmpm .selected').dataset.val;
+
+        let saat24 = saat12;
+        if (ampm === 'PM' && saat12 < 12) saat24 += 12;
+        if (ampm === 'AM' && saat12 === 12) saat24 = 0;
+
+        const formatliSaat = (saat24 < 10 ? '0' + saat24 : saat24) + ':' + dakika;
+        finalSaatInput.value = formatliSaat;
+        secilenSaatGosterge.textContent = formatliSaat + ' (' + (saat12 < 10 ? '0' + saat12 : saat12) + ':' + dakika + ' ' + ampm + ')';
+
+        if (doluSaatler.includes(formatliSaat)) {
+            saatDurumMesaji.className = 'mt-2 text-center small fw-semibold text-danger';
+            saatDurumMesaji.textContent = '❌ Bu saatte doktorun randevusu DOLU! Başka bir saat seçiniz.';
+            btnOnayla.disabled = true;
+        } else {
+            saatDurumMesaji.className = 'mt-2 text-center small fw-semibold text-success';
+            saatDurumMesaji.textContent = '✓ Seçilen saat randevu için uygundur.';
+            // Eğer sekreter kayıtsız TC girdiyse butonu açma
+            if (!inputTcNo || (inputAdSoyad && inputAdSoyad.value !== '')) {
+                btnOnayla.disabled = false;
+            }
+        }
+    }
+</script>
+{% endblock %}

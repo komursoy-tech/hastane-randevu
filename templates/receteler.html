@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="text-primary fw-bold mb-0">Geçmiş ve Kayıtlı Reçeteler</h3>
+    <a href="{{ url_for('randevular') }}" class="btn btn-outline-secondary btn-sm">← Randevulara Dön</a>
+</div>
+
+<div class="card shadow-sm border-0">
+    <div class="card-body p-0">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th>#</th>
+                        <th>Hasta Bilgisi</th>
+                        <th>Doktor</th>
+                        <th>Tanı (Teşhis)</th>
+                        <th>Yazılan İlaç</th>
+                        <th>Kullanım Talimatı</th>
+                        <th>Tarih</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in receteler %}
+                    <tr>
+                        <td><strong>#{{ rec.id }}</strong></td>
+                        <td>
+                            <div class="fw-bold">{{ rec.hasta_adi }}</div>
+                            <small class="text-muted">TC: {{ rec.tc_no }}</small>
+                        </td>
+                        <td>{{ rec.doktor_adi }}</td>
+                        <td><span class="badge bg-secondary">{{ rec.tani }}</span></td>
+                        <td class="fw-semibold text-primary">{{ rec.ilac_adi }}</td>
+                        <td>{{ rec.kullanim_sekli }}</td>
+                        <td><small class="text-muted">{{ rec.olusturma_tarihi }}</small></td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="7" class="text-center py-4 text-muted">Henüz kayıtlı reçete bulunmamaktadır.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

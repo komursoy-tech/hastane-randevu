@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HBYS - Yeni Hesap Kaydı</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="bg-light d-flex align-items-center py-5" style="min-height: 100vh;">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-lg-7 col-md-9">
+                <div class="card shadow-sm border-0 p-4">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-primary mb-1">🏥 HBYS Kayıt Portalı</h2>
+                        <p class="text-muted small">Lütfen kaydolmak istediğiniz hesap türünü seçiniz</p>
+                    </div>
+
+                    {% if hata %}
+                    <div class="alert alert-danger py-2 small text-center">{{ hata }}</div>
+                    {% endif %}
+
+                    <form action="{{ url_for('register') }}" method="POST">
+                        <div class="row g-3">
+                            <!-- Hesap Türü Seçimi -->
+                            <div class="col-12">
+                                <label class="form-label fw-semibold">Hesap Türü</label>
+                                <select name="rol" id="rolSelect" class="form-select bg-white border-primary" required>
+                                    <option value="hasta">👤 Hasta Kaydı</option>
+                                    <option value="doktor">🩺 Doktor Kaydı (Kurum Kodu Gerekir)</option>
+                                    <option value="sekreter">📋 Sekreter / Danışma Kaydı (Kurum Kodu Gerekir)</option>
+                                    <option value="yonetici">🏛️ Hastane Yöneticisi Kaydı (Master Kod Gerekir)</option>
+                                </select>
+                            </div>
+
+                            <!-- Dinamik Kullanıcı Adı / TC No Alanı -->
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold" id="lblKullaniciAdi">T.C. Kimlik No</label>
+                                <input type="text" name="kullanici_adi" id="inputKullaniciAdi" class="form-control" placeholder="11 Haneli T.C. No" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Ad Soyad</label>
+                                <input type="text" name="ad_soyad" class="form-control" placeholder="Adınız Soyadınız" required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Giriş Şifresi</label>
+                                <input type="password" name="sifre" class="form-control" placeholder="Giriş şifrenizi belirleyin" required>
+                            </div>
+
+                            <!-- HASTA ÖZEL ALANLARI -->
+                            <div class="col-md-6 hasta-ozel">
+                                <label class="form-label fw-semibold">Telefon Numarası</label>
+                                <input type="tel" name="telefon" class="form-control" placeholder="05XXXXXXXXX">
+                            </div>
+                            <div class="col-md-6 hasta-ozel">
+                                <label class="form-label fw-semibold">Kan Grubu</label>
+                                <select name="kan_grubu" class="form-select">
+                                    <option value="A Rh(+)">A Rh(+)</option>
+                                    <option value="A Rh(-)">A Rh(-)</option>
+                                    <option value="B Rh(+)">B Rh(+)</option>
+                                    <option value="B Rh(-)">B Rh(-)</option>
+                                    <option value="0 Rh(+)">0 Rh(+)</option>
+                                    <option value="0 Rh(-)">0 Rh(-)</option>
+                                    <option value="AB Rh(+)">AB Rh(+)</option>
+                                    <option value="AB Rh(-)">AB Rh(-)</option>
+                                </select>
+                            </div>
+
+                            <!-- DOKTOR ÖZEL ALANLARI -->
+                            <div class="col-md-6 doktor-ozel d-none">
+                                <label class="form-label fw-semibold">Unvan</label>
+                                <select name="unvan" class="form-select">
+                                    <option value="Uzm. Dr.">Uzm. Dr.</option>
+                                    <option value="Op. Dr.">Op. Dr.</option>
+                                    <option value="Doç. Dr.">Doç. Dr.</option>
+                                    <option value="Prof. Dr.">Prof. Dr.</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6 doktor-ozel d-none">
+                                <label class="form-label fw-semibold">Atandığı Poliklinik</label>
+                                <select name="poliklinik_id" class="form-select">
+                                    {% for p in poliklinikler %}
+                                    <option value="{{ p.id }}">{{ p.poliklinik_adi }} (Kat {{ p.kat }})</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+
+                            <!-- PERSONEL KURUM DOĞRULAMA KODU -->
+                            <div class="col-12 personel-kod d-none">
+                                <div class="p-3 bg-light border border-warning rounded">
+                                    <label class="form-label fw-bold text-dark mb-1">🔐 Kurum Yetki / Doğrulama Kodu</label>
+                                    <input type="password" name="guvenlik_kodu" class="form-control" placeholder="Kurum onay anahtarını giriniz">
+                                    <small class="text-muted">Bu rol yetkili personel içindir. Doğrulama kodu olmadan kayıt yapılamaz.</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary w-100 py-2 mt-4 fw-semibold">Hesabı Oluştur</button>
+                    </form>
+
+                    <div class="text-center mt-3">
+                        <small class="text-muted">Zaten bir hesabınız var mı? <a href="{{ url_for('login') }}" class="text-primary fw-bold text-decoration-none">Giriş Yap</a></small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const rolSelect = document.getElementById('rolSelect');
+        const hastaAlanlari = document.querySelectorAll('.hasta-ozel');
+        const doktorAlanlari = document.querySelectorAll('.doktor-ozel');
+        const personelKodAlani = document.querySelector('.personel-kod');
+        const lblKullaniciAdi = document.getElementById('lblKullaniciAdi');
+        const inputKullaniciAdi = document.getElementById('inputKullaniciAdi');
+
+        rolSelect.addEventListener('change', (e) => {
+            const secilenRol = e.target.value;
+
+            if (secilenRol === 'hasta') {
+                hastaAlanlari.forEach(el => el.classList.remove('d-none'));
+                doktorAlanlari.forEach(el => el.classList.add('d-none'));
+                personelKodAlani.classList.add('d-none');
+                lblKullaniciAdi.textContent = 'T.C. Kimlik No';
+                inputKullaniciAdi.placeholder = '11 Haneli T.C. No';
+                inputKullaniciAdi.maxLength = 11;
+            } else if (secilenRol === 'doktor') {
+                hastaAlanlari.forEach(el => el.classList.add('d-none'));
+                doktorAlanlari.forEach(el => el.classList.remove('d-none'));
+                personelKodAlani.classList.remove('d-none');
+                lblKullaniciAdi.textContent = 'Doktor Kullanıcı Adı';
+                inputKullaniciAdi.placeholder = 'Giriş kullanıcı adınızı belirleyin';
+                inputKullaniciAdi.removeAttribute('maxLength');
+            } else if (secilenRol === 'sekreter') {
+                hastaAlanlari.forEach(el => el.classList.add('d-none'));
+                doktorAlanlari.forEach(el => el.classList.add('d-none'));
+                personelKodAlani.classList.remove('d-none');
+                lblKullaniciAdi.textContent = 'Sekreter Kullanıcı Adı';
+                inputKullaniciAdi.placeholder = 'Giriş kullanıcı adınızı belirleyin';
+                inputKullaniciAdi.removeAttribute('maxLength');
+            } else { // yonetici
+                hastaAlanlari.forEach(el => el.classList.add('d-none'));
+                doktorAlanlari.forEach(el => el.classList.add('d-none'));
+                personelKodAlani.classList.remove('d-none');
+                lblKullaniciAdi.textContent = 'Yönetici Kullanıcı Adı';
+                inputKullaniciAdi.placeholder = 'Giriş kullanıcı adınızı belirleyin';
+                inputKullaniciAdi.removeAttribute('maxLength');
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,117 @@
+{% extends 'base.html' %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4>Muayene Kaydı <span class="text-primary">#{{ detay.randevu_id }}</span></h4>
+    <a href="{{ url_for('randevular') }}" class="btn btn-outline-secondary btn-sm">← Randevulara Dön</a>
+</div>
+
+<div class="card shadow-sm border-0 mb-4 p-3 bg-white">
+    <div class="row">
+        <div class="col-md-4"><strong>Hasta:</strong> {{ detay.hasta_adi }} ({{ detay.tc_no }})</div>
+        <div class="col-md-4"><strong>Doktor:</strong> {{ detay.doktor_adi }}</div>
+        <div class="col-md-4"><strong>Tarih:</strong> {{ detay.randevu_tarihi }}</div>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- NoSQL Tahlil Bölümü -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 p-3 h-100">
+            <h5 class="text-secondary border-bottom pb-2">🧪 NoSQL Laboratuvar / Tahlil</h5>
+            
+            {% if tahlil_var_mi %}
+                <div class="alert alert-warning py-2 mb-3 small">
+                    ⚠️ Bu randevu için laboratuvar tahlili kaydedilmiştir. Yeni tahlil eklenemez.
+                </div>
+            {% else %}
+                <form action="{{ url_for('tahlil_kaydet', randevu_id=detay.randevu_id) }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Test Türü</label>
+                        <input type="text" name="test_tipi" class="form-control" placeholder="Örn: Hemogram, Biyokimya" required>
+                    </div>
+
+                    <div id="parametreKutusu" class="mb-3">
+                        <label class="form-label d-flex justify-content-between">
+                            <span>Parametreler</span>
+                            <button type="button" class="btn btn-sm btn-outline-primary" id="btnParametreEkle">+ Parametre Ekle</button>
+                        </label>
+                        <div class="row g-2 mb-2 parametre-satir">
+                            <div class="col-6">
+                                <input type="text" name="parametre_adi[]" class="form-control form-control-sm" placeholder="Parametre" required>
+                            </div>
+                            <div class="col-6">
+                                <input type="text" name="parametre_degeri[]" class="form-control form-control-sm" placeholder="Değer" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Doktor Açıklaması</label>
+                        <textarea name="doktor_yorumu" class="form-control" rows="2" placeholder="Tahlil notu..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary w-100">NoSQL Dokümanı Kaydet</button>
+                </form>
+            {% endif %}
+
+            <hr>
+            <h6 class="fw-bold">Kayıtlı Tahlil Sonuçları:</h6>
+            {% for tahlil in lab_sonuclari %}
+            <div class="border rounded p-2 mb-2 bg-light">
+                <strong>{{ tahlil.test_tipi }}</strong>
+                <ul class="mb-1 ps-3">
+                    {% for k, v in tahlil.parametreler.items() %}
+                    <li><small><strong>{{ k }}:</strong> {{ v }}</small></li>
+                    {% endfor %}
+                </ul>
+                {% if tahlil.doktor_yorumu %}
+                <small class="text-muted fst-italic">Not: {{ tahlil.doktor_yorumu }}</small>
+                {% endif %}
+            </div>
+            {% else %}
+            <p class="text-muted small">Henüz tahlil girilmedi.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- SQL Reçete Bölümü -->
+    <div class="col-lg-6">
+        <div class="card shadow-sm border-0 p-3 h-100">
+            <h5 class="text-secondary border-bottom pb-2">📋 SQL Reçete & Tanı</h5>
+            
+            {% if kayitli_recete %}
+                <div class="alert alert-success">
+                    <h6 class="fw-bold mb-1">Reçete Kaydedildi</h6>
+                    <div class="small"><strong>Tanı:</strong> {{ kayitli_recete.tani }}</div>
+                    <div class="small"><strong>İlaç:</strong> {{ kayitli_recete.ilac_adi }}</div>
+                    <div class="small"><strong>Kullanım:</strong> {{ kayitli_recete.kullanim_sekli }}</div>
+                    <div class="small text-muted mt-1">{{ kayitli_recete.olusturma_tarihi }}</div>
+                </div>
+            {% else %}
+                <form action="{{ url_for('recete_kaydet', randevu_id=detay.randevu_id) }}" method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Tanı (Teşhis)</label>
+                        <input type="text" name="tani" class="form-control" placeholder="Örn: Akut Faranjit" required>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">İlaç Seçimi</label>
+                        <select name="ilac_id" class="form-select">
+                            {% for ilac in ilaclar %}
+                            <option value="{{ ilac.id }}">{{ ilac.ilac_adi }} ({{ ilac.etken_madde }})</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label">Kullanım Şekli</label>
+                        <input type="text" name="kullanim_sekli" class="form-control" placeholder="Örn: Sabah-Akşam Tok 1 Adet" required>
+                    </div>
+
+                    <button type="submit" class="btn btn-success w-100">Reçeteyi Tamamla ve Muayeneyi Kapat</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
